@@ -466,7 +466,7 @@ internal sealed class RecruitmentTab : IDisposable
                 var dl = ImGui.GetWindowDrawList();
                 var contentWidth = sz.X - pad * 2f;
 
-                CardEffectDrawer.DrawFill(dl, cardEffect, p0, p0 + sz, ImGui.GetTime(), CardEffectHelpers.Seed(post.Id));
+                CardEffectDrawer.DrawFill(dl, cardEffect, p0, p0 + sz, ImGui.GetTime(), CardEffectHelpers.Seed(post.Id), _imageService);
 
                 var manageW = isMine ? 2f * ImGui.GetFrameHeight() + ImGui.GetStyle().ItemSpacing.X : 0f;
                 var rightReserve = Math.Max(manageW, MaxCornerBadgeWidth(post)) + 8f * scale;
@@ -891,7 +891,7 @@ internal sealed class RecruitmentTab : IDisposable
         dl.PushClipRect(new Vector2(-10000f, -10000f), new Vector2(100000f, 100000f), false);
         var t = ImGui.GetTime();
         if (detailsCardEffect != CardEffectType.None)
-            CardEffectDrawer.DrawFoil(dl, detailsCardEffect, p0, p0 + sz, t);
+            CardEffectDrawer.DrawFoil(dl, detailsCardEffect, p0, p0 + sz, t, _imageService);
 
         if (CardEffectDrawer.HasCustomBorder(detailsCardEffect))
             CardEffectDrawer.DrawBorder(dl, detailsCardEffect, p0, p0 + sz, rounding, t);

@@ -266,8 +266,12 @@ public sealed class ScheduledSessionService : IDisposable
         var profile = ResolveProfile(snapshot.ProfileId);
         var sentPictureHash = AttachProfile(request, profile);
 
+        var ruleValues = string.IsNullOrEmpty(snapshot.AutomaticRuleSourceName)
+            ? PresetRules.Values(_config, snapshot.GameType ?? string.Empty, snapshot.PresetName)
+            : null;
+
         var (error, created) = await _sessionService.StartSessionAsync(
-            request, automaticRuleSourceName: snapshot.AutomaticRuleSourceName);
+            request, automaticRuleSourceName: snapshot.AutomaticRuleSourceName, ruleValues: ruleValues);
 
         if (error != null)
             return error;

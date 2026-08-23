@@ -142,10 +142,10 @@ internal static class ProfilePopup
         }
 
         var p0 = ImGui.GetWindowPos();
-        DrawCardBackground(dl, p0, ImGui.GetWindowSize(), rounding, cardEffect, data.DisplayName, accent, clip);
+        DrawCardBackground(dl, imageService, p0, ImGui.GetWindowSize(), rounding, cardEffect, data.DisplayName, accent, clip);
     }
 
-    public static void DrawCardBackground(ImDrawListPtr dl, Vector2 p0, Vector2 sz, float rounding,
+    public static void DrawCardBackground(ImDrawListPtr dl, ImageService imageService, Vector2 p0, Vector2 sz, float rounding,
         CardEffectType cardEffect, string seedText, Vector4 accent, (Vector2 Min, Vector2 Max)? clip)
     {
         var scale = ImGuiHelpers.GlobalScale;
@@ -163,7 +163,7 @@ internal static class ProfilePopup
 
         var t = ImGui.GetTime();
         if (cardEffect != CardEffectType.None)
-            CardEffectDrawer.DrawFill(dl, cardEffect, p0, p0 + sz, t, CardEffectHelpers.Seed(seedText));
+            CardEffectDrawer.DrawFill(dl, cardEffect, p0, p0 + sz, t, CardEffectHelpers.Seed(seedText), imageService);
 
         if (CardEffectDrawer.HasCustomBorder(cardEffect))
             CardEffectDrawer.DrawBorder(dl, cardEffect, p0, p0 + sz, rounding, t);

@@ -202,6 +202,9 @@ public sealed class AlertingService : IDisposable
                 return false;
         }
 
+        if (rule.HostNames.Count > 0 && !HostNameMatcher.MatchesAny(rule.HostNames, ev.CharacterName))
+            return false;
+
         return true;
     }
 

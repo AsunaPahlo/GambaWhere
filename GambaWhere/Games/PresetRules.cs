@@ -21,6 +21,9 @@ internal static class PresetRules
         return Sendable(ruleConfig.ToApiPayload());
     }
 
+    public static Dictionary<string, object> Values(Configuration config, string gameType, string? presetName) =>
+        new Dictionary<string, object>(FindPreset(config, gameType, presetName)?.RuleValues ?? new Dictionary<string, object>());
+
     public static Dictionary<string, object> Sendable(Dictionary<string, object> rules)
     {
         var result = new Dictionary<string, object>(StringComparer.Ordinal);
@@ -58,7 +61,7 @@ internal static class PresetRules
         };
     }
 
-    private static IRuleConfig? CreateRuleConfig(string gameType)
+    public static IRuleConfig? CreateRuleConfig(string gameType)
     {
         var index = Array.IndexOf(GameCategories.Keys, gameType);
         if (index < 0)

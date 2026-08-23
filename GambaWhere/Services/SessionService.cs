@@ -69,7 +69,8 @@ public class SessionService : IDisposable
     public async Task<(string? Error, EventCreateResponse? Created)> StartSessionAsync(
         PostEventRequest request,
         DateTime? autoEndAt = null,
-        string? automaticRuleSourceName = null)
+        string? automaticRuleSourceName = null,
+        Dictionary<string, object>? ruleValues = null)
     {
         if (_sessions.AtCapacity)
             return ($"You are already hosting {HostSessions.MaxConcurrent} sessions.", null);
@@ -88,6 +89,7 @@ public class SessionService : IDisposable
             GameType = request.Game,
             VenueName = request.VenueName,
             ActiveRules = request.Rules,
+            RuleValues = ruleValues,
             DiscordUrl = response.DiscordUrl,
             ImageUrl = response.ImageUrl,
             Description = request.Description,
@@ -148,6 +150,16 @@ public class SessionService : IDisposable
         session.AutoEndCts?.Cancel();
         session.AutoEndCts?.Dispose();
         session.AutoEndCts = null;
+    }
+
+    public void UpdateSessionRules(string eventId, Dictionary<string, object> rules, Dictionary<string, object> ruleValues)
+    {
+        var session = _sessions.Find(eventId);
+        if (session == null || !session.IsActive || !string.IsNullOrEmpty(session.AutomaticRuleSourceName))
+            return;
+
+        session.ActiveRules = rules;
+        session.RuleValues = ruleValues;
     }
 
     public async Task TogglePauseAsync(string eventId)
@@ -308,6 +320,7 @@ public class SessionService : IDisposable
             GameType = snapshot.GameType ?? string.Empty,
             VenueName = snapshot.VenueName,
             ActiveRules = rules,
+            RuleValues = TryDeserializeRules(snapshot.RuleValuesJson),
             Description = snapshot.Description ?? string.Empty,
             Location = snapshot.Location ?? response.Location ?? string.Empty,
             StartedAt = snapshot.StartedAt,
@@ -515,6 +528,7 @@ public class SessionService : IDisposable
             GameType = session.GameType,
             VenueName = session.VenueName,
             RulesJson = session.ActiveRules != null ? JsonSerializer.Serialize(session.ActiveRules) : null,
+            RuleValuesJson = session.RuleValues != null ? JsonSerializer.Serialize(session.RuleValues) : null,
             Description = session.Description,
             Location = session.Location,
             StartedAt = session.StartedAt,

@@ -10,6 +10,7 @@ using GambaWhere.API;
 using GambaWhere.Config;
 using GambaWhere.Partyfinder;
 using GambaWhere.Discord;
+using GambaWhere.Events;
 using GambaWhere.IPC;
 using GambaWhere.Services;
 using ECommons;
@@ -38,6 +39,7 @@ public sealed class GambaWhere : IDalamudPlugin
     [PluginService] internal static ICondition Condition { get; private set; } = null!;
     [PluginService] internal static IPartyList PartyList { get; private set; } = null!;
     [PluginService] internal static IPartyFinderGui PartyFinderGui { get; private set; } = null!;
+    [PluginService] internal static IContextMenu ContextMenu { get; private set; } = null!;
 
     private const string MainCommand = "/gambawhere";
     private const string AliasCommand = "/gw";
@@ -71,6 +73,7 @@ public sealed class GambaWhere : IDalamudPlugin
     private readonly MinimapHostOverlay _minimapHostOverlay;
     private readonly PartyFinderCreator _partyFinderCreator;
     private readonly PartyFinderLocator _partyFinderLocator;
+    private readonly PlayerAlertContextMenu _playerAlertContextMenu;
 
     public GambaWhere()
     {
@@ -121,7 +124,7 @@ public sealed class GambaWhere : IDalamudPlugin
         var discordBotTab = new DiscordBotTab(Configuration, _imageService);
         var addVenueTab = new AddVenueTab(Configuration, _imageService);
         var discordTab = new DiscordWebhookTab(Configuration, _discordWebhook, _imageService, Log);
-        var alertsTab = new AlertsTab(Configuration, _client);
+        var alertsTab = new AlertsTab(Configuration, _client, DataManager);
 
         _mainWindow =
             new MainWindow(_eventsTab, _upcomingTab, hostTab, profilesTab, gameListTab, _findAVenueTab, _findAHostTab, settingsTab, supportTab, discordBotTab, addVenueTab, discordTab, alertsTab, Configuration);
@@ -137,6 +140,8 @@ public sealed class GambaWhere : IDalamudPlugin
             Framework,
             Log,
             _mainWindow.OpenEventsTabExpanded);
+
+        _playerAlertContextMenu = new PlayerAlertContextMenu(ContextMenu, Configuration, ChatGui, _playerInfo);
 
         _hostMarkerService = new HostMarkerService(ObjectTable, _playerInfo, Configuration);
         _minimapHostOverlay = new MinimapHostOverlay(_hostMarkerService, GameGui, ClientState, _playerInfo, DataManager, Configuration);
@@ -194,6 +199,7 @@ public sealed class GambaWhere : IDalamudPlugin
         _findAHostTab.Dispose();
         _alertFeed.Dispose();
         _alertingService.Dispose();
+        _playerAlertContextMenu.Dispose();
         PluginInterface.UiBuilder.Draw -= _windowSystem.Draw;
         PluginInterface.UiBuilder.OpenMainUi -= ToggleMainUi;
         PluginInterface.UiBuilder.OpenConfigUi -= OpenConfigUi;

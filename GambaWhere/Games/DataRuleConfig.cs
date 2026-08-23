@@ -12,7 +12,7 @@ public interface IRuleConfig
 {
     string GameType { get; }
 
-    void Draw();
+    bool Draw();
 
     Dictionary<string, object> ToApiPayload();
 
@@ -40,25 +40,31 @@ public sealed class DataRuleConfig : IRuleConfig
 
     public string GameType => _categoryKey;
 
-    public void Draw()
+    public bool Draw()
     {
         if (_fields.Count == 0)
         {
             ImGui.TextDisabled(_emptyMessage ?? "This game has no configurable rules.");
-            return;
+            return false;
         }
+
+        var changed = false;
 
         using var grid = RuleGrid.Begin($"##{_categoryKey}_rules");
         foreach (var field in _fields)
         {
             grid.Cell();
-            DrawField(field);
+            changed |= DrawField(field);
         }
+
+        return changed;
     }
 
-    private void DrawField(RuleField field)
+    private bool DrawField(RuleField field)
     {
         var id = $"##{field.Name}";
+        var before = _values[field.Name];
+
         switch (field.Kind)
         {
             case RuleKind.Money:
@@ -119,6 +125,8 @@ public sealed class DataRuleConfig : IRuleConfig
                 break;
             }
         }
+
+        return !Equals(before, _values[field.Name]);
     }
 
     public Dictionary<string, object> ToApiPayload()

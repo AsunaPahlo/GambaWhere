@@ -88,6 +88,7 @@ public class ActiveSessionSnapshot
     public string? GameType { get; set; }
     public string? VenueName { get; set; }
     public string? RulesJson { get; set; }
+    public string? RuleValuesJson { get; set; }
     public string? Description { get; set; }
     public string? Location { get; set; }
     public DateTime? StartedAt { get; set; }

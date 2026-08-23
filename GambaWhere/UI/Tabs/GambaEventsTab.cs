@@ -453,7 +453,7 @@ public class GambaEventsTab : IDisposable
                 var dl = ImGui.GetWindowDrawList();
                 var cardTopRight = new Vector2(p0.X + sz.X, p0.Y);
 
-                CardEffectDrawer.DrawFill(dl, cardEffect, p0, p0 + sz, ImGui.GetTime(), CardEffectHelpers.Seed(ev.CharacterName));
+                CardEffectDrawer.DrawFill(dl, cardEffect, p0, p0 + sz, ImGui.GetTime(), CardEffectHelpers.Seed(ev.CharacterName), _imageService);
 
                 var offset = AvatarOffset * scale;
                 var logoSize = VenueLogoSize * scale;
@@ -886,7 +886,7 @@ public class GambaEventsTab : IDisposable
         dl.PushClipRect(new Vector2(-10000f, -10000f), new Vector2(100000f, 100000f), false);
         var t = ImGui.GetTime();
         if (cardEffect != CardEffectType.None)
-            CardEffectDrawer.DrawFoil(dl, cardEffect, p0, p0 + sz, t);
+            CardEffectDrawer.DrawFoil(dl, cardEffect, p0, p0 + sz, t, _imageService);
 
         if (CardEffectDrawer.HasCustomBorder(cardEffect))
             CardEffectDrawer.DrawBorder(dl, cardEffect, p0, p0 + sz, rounding, t);

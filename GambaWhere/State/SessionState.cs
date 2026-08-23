@@ -15,6 +15,7 @@ public class SessionState
     public string GameType { get; set; } = string.Empty;
     public string? VenueName { get; set; }
     public Dictionary<string, object>? ActiveRules { get; set; }
+    public Dictionary<string, object>? RuleValues { get; set; }
     public string? DiscordUrl { get; set; }
     public string? ImageUrl { get; set; }
     public string? AutomaticRuleSourceName { get; set; }

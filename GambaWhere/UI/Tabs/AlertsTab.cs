@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Numerics;
 using System.Threading.Tasks;
 using Dalamud.Bindings.ImGui;
@@ -7,9 +8,11 @@ using Dalamud.Interface;
 using Dalamud.Interface.Components;
 using Dalamud.Interface.Utility;
 using Dalamud.Interface.Utility.Raii;
+using Dalamud.Plugin.Services;
 using GambaWhere.Alerting;
 using GambaWhere.API;
 using GambaWhere.Config;
+using GambaWhere.GameData;
 using GambaWhere.UI.Components;
 using GambaWhere.Utility;
 
@@ -20,6 +23,7 @@ public class AlertsTab
 {
     private readonly Configuration _config;
     private readonly GambaWhereClient _client;
+    private readonly IDataManager _dataManager;
 
     private volatile string[] _venueOptions = Array.Empty<string>();
     private volatile bool _isFetchingVenues;
@@ -27,10 +31,17 @@ public class AlertsTab
 
     private int? _pendingRowRemovalIndex;
 
-    public AlertsTab(Configuration config, GambaWhereClient client)
+    private string _hostFirstName = string.Empty;
+    private string _hostLastName = string.Empty;
+    private string? _hostWorld;
+    private string _hostWorldSearch = string.Empty;
+    private string _hostError = string.Empty;
+
+    public AlertsTab(Configuration config, GambaWhereClient client, IDataManager dataManager)
     {
         _config = config;
         _client = client;
+        _dataManager = dataManager;
     }
 
     public void Draw()
@@ -44,6 +55,7 @@ public class AlertsTab
         {
             ImGui.TextWrapped("Get notified when an event matches your criteria.");
             ImGui.TextWrapped("Multiple selections in a field act as OR; fields combine as AND.");
+            ImGui.TextWrapped("To be alerted when a host goes live, right-click them in game or in chat and choose \"Add to Gamba Where Alerts\".");
         }
         ImGui.Separator();
         ImGuiHelpers.ScaledDummy(4f);
@@ -120,6 +132,7 @@ public class AlertsTab
             DrawFilterRow("Games", labelOffset, "##Games", GambaEventsTab.KnownGameTypes, rule.GameTypes);
             DrawFilterRow("Data Centres", labelOffset, "##DCs", GambaEventsTab.KnownDataCentres, rule.DataCentres);
             DrawFilterRow("Venues", labelOffset, "##Venues", _venueOptions, rule.VenueNames);
+            DrawHostsRow(rule, labelOffset);
 
             ImGuiHelpers.ScaledDummy(6f);
         }
@@ -148,9 +161,154 @@ public class AlertsTab
             _config.Save();
     }
 
+    private void DrawHostsRow(AlertRule rule, float labelOffset)
+    {
+        ImGui.TextColored(ThemeColours.AccentText(_config.SecondaryColour), "Hosts");
+        ImGui.SameLine(labelOffset);
+
+        if (ImGui.Button($"{HostPreview(rule)}##HostsButton", new Vector2(240f * ImGuiHelpers.GlobalScale, 0f)))
+        {
+            ResetHostForm();
+            ImGui.OpenPopup("##HostsPopup");
+        }
+
+        using var popup = ImRaii.Popup("##HostsPopup");
+        if (!popup)
+            return;
+
+        DrawWatchedHosts(rule);
+        ImGui.Separator();
+        DrawAddHostForm(rule);
+        ImGui.TextDisabled("Tip: right-click a player in game or in chat and choose \"Add to GambaWhere Alerts\".");
+    }
+
+    private void DrawWatchedHosts(AlertRule rule)
+    {
+        if (rule.HostNames.Count == 0)
+        {
+            ImGui.TextDisabled("No hosts watched.");
+            return;
+        }
+
+        string? pendingRemoval = null;
+
+        foreach (var entry in rule.HostNames)
+        {
+            using var entryId = ImRaii.PushId(entry);
+
+            if (ImGuiComponents.IconButton("##RemoveHost", FontAwesomeIcon.TrashAlt))
+                pendingRemoval = entry;
+
+            ImGui.SameLine();
+            ImGui.AlignTextToFramePadding();
+            ImGui.TextUnformatted(HostNameMatcher.DisplayText(entry));
+        }
+
+        if (pendingRemoval == null)
+            return;
+
+        rule.HostNames.Remove(pendingRemoval);
+        _config.Save();
+    }
+
+    private void DrawAddHostForm(AlertRule rule)
+    {
+        var fieldWidth = 150f * ImGuiHelpers.GlobalScale;
+
+        ImGui.SetNextItemWidth(fieldWidth);
+        ImGui.InputTextWithHint("##HostFirstName", "First name", ref _hostFirstName, 15);
+        ImGui.SameLine();
+        ImGui.SetNextItemWidth(fieldWidth);
+        ImGui.InputTextWithHint("##HostLastName", "Last name", ref _hostLastName, 15);
+
+        ImGui.SetNextItemWidth(fieldWidth);
+        WorldSearchCombo.Draw("##HostWorld", WorldList.Public(_dataManager), ref _hostWorld, ref _hostWorldSearch);
+        ImGui.SameLine();
+        if (ImGui.Button("Add##AddHost"))
+            AddHost(rule);
+
+        if (_hostError.Length > 0)
+        {
+            using (ImRaii.PushColor(ImGuiCol.Text, new Vector4(1f, 0.7f, 0.4f, 1f)))
+                ImGui.TextWrapped(_hostError);
+        }
+    }
+
+    private void AddHost(AlertRule rule)
+    {
+        _hostError = string.Empty;
+
+        var firstName = _hostFirstName.Trim();
+        var lastName = _hostLastName.Trim();
+
+        if (firstName.Length == 0 || lastName.Length == 0)
+        {
+            _hostError = "Enter both a first and last name.";
+            return;
+        }
+
+        if (!IsValidNamePart(firstName) || !IsValidNamePart(lastName))
+        {
+            _hostError = "Names may only contain letters, apostrophes and hyphens.";
+            return;
+        }
+
+        var entry = HostNameMatcher.BuildEntry(firstName, lastName, _hostWorld);
+        var key = HostNameMatcher.MatchKey(entry);
+
+        foreach (var existing in rule.HostNames)
+        {
+            if (!string.Equals(HostNameMatcher.MatchKey(existing), key, StringComparison.Ordinal))
+                continue;
+
+            _hostError = "That host is already watched.";
+            return;
+        }
+
+        rule.HostNames.Add(entry);
+        _config.Save();
+
+        _hostFirstName = string.Empty;
+        _hostLastName = string.Empty;
+        _hostWorld = null;
+        _hostWorldSearch = string.Empty;
+    }
+
+    private void ResetHostForm()
+    {
+        _hostFirstName = string.Empty;
+        _hostLastName = string.Empty;
+        _hostWorld = null;
+        _hostWorldSearch = string.Empty;
+        _hostError = string.Empty;
+    }
+
+    private static bool IsValidNamePart(string text)
+    {
+        foreach (var ch in text)
+        {
+            if (!char.IsLetter(ch) && ch != '\'' && ch != '-')
+                return false;
+        }
+
+        return true;
+    }
+
+    private static string HostPreview(AlertRule rule)
+    {
+        if (rule.HostNames.Count == 0)
+            return "Any";
+
+        if (rule.HostNames.Count > 1)
+            return $"{rule.HostNames.Count} selected";
+
+        HostNameMatcher.ParseEntry(rule.HostNames.First(), out var name, out _);
+        return name;
+    }
+
     private static float CalcLabelOffset()
     {
-        var labels = new[] { "Games", "Data Centres", "Venues" };
+        var labels = new[] { "Games", "Data Centres", "Venues", "Hosts" };
         var max = 0f;
         foreach (var label in labels)
         {

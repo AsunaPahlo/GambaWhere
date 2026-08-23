@@ -48,6 +48,7 @@ public class HostGambaTab
     private static readonly Vector4 White = new(1f, 1f, 1f, 1f);
 
     private IRuleConfig[] _ruleConfigs;
+    private readonly Dictionary<string, IRuleConfig> _sessionRuleEditors = new();
     private string _selectedGameKey = string.Empty;
 
     private volatile bool _isFetchingVenues;
@@ -158,6 +159,7 @@ public class HostGambaTab
     {
         var previous = _selectedGameKey;
         _ruleConfigs = GameCatalog.CreateRuleConfigs();
+        _sessionRuleEditors.Clear();
         ClampSelectedGameIndex();
 
         if (!string.IsNullOrEmpty(previous))
@@ -287,6 +289,8 @@ public class HostGambaTab
     private void DrawActiveSessionList(IReadOnlyList<SessionState> sessions)
     {
         ImGuiHelpers.ScaledDummy(8f);
+
+        PruneSessionRuleEditors(sessions);
 
         for (var i = 0; i < sessions.Count; i++)
         {
@@ -1326,7 +1330,9 @@ public class HostGambaTab
 
     private void DrawActiveRules(SessionState session)
     {
-        if (session.ActiveRules == null || session.ActiveRules.Count == 0)
+        var editor = string.IsNullOrEmpty(session.AutomaticRuleSourceName) ? GetSessionRuleEditor(session) : null;
+
+        if (editor == null && (session.ActiveRules == null || session.ActiveRules.Count == 0))
             return;
 
         ImGuiHelpers.ScaledDummy(4f);
@@ -1341,7 +1347,45 @@ public class HostGambaTab
         ImGui.Separator();
         ImGuiHelpers.ScaledDummy(2f);
 
-        DrawRuleKeyValues(session.ActiveRules);
+        if (editor == null)
+        {
+            DrawRuleKeyValues(session.ActiveRules!);
+            return;
+        }
+
+        if (editor.Draw())
+        {
+            _sessionService.UpdateSessionRules(
+                session.EventId,
+                PresetRules.Sendable(editor.ToApiPayload()),
+                editor.SaveToPreset());
+        }
+    }
+
+    private IRuleConfig? GetSessionRuleEditor(SessionState session)
+    {
+        if (_sessionRuleEditors.TryGetValue(session.EventId, out var cached))
+            return cached;
+
+        var editor = PresetRules.CreateRuleConfig(session.GameType);
+        if (editor == null)
+            return null;
+
+        editor.LoadFromPreset(session.RuleValues ?? session.ActiveRules ?? new Dictionary<string, object>());
+        _sessionRuleEditors[session.EventId] = editor;
+        return editor;
+    }
+
+    private void PruneSessionRuleEditors(IReadOnlyList<SessionState> sessions)
+    {
+        if (_sessionRuleEditors.Count == 0)
+            return;
+
+        foreach (var eventId in _sessionRuleEditors.Keys.ToList())
+        {
+            if (!sessions.Any(s => s.EventId == eventId))
+                _sessionRuleEditors.Remove(eventId);
+        }
     }
 
     private void DrawPartyFinderButtons(SessionState session)
@@ -1724,6 +1768,7 @@ public class HostGambaTab
         var gameType = GameTypes[_form.SelectedGameIndex];
         var venueName = _form.SelectedVenueName ?? "No Venue";
         var rulesSnapshot = ResolveRulesSnapshot(out var automaticSourceName);
+        var ruleValues = automaticSourceName == null ? _form.RuleConfig?.SaveToPreset() : null;
 
         DateTime? autoEndAt = null;
         if (_form.AutoEndEnabled)
@@ -1745,7 +1790,7 @@ public class HostGambaTab
 
         _ = Task.Run(async () =>
         {
-            var (error, created) = await _sessionService.StartSessionAsync(request, autoEndAt, automaticSourceName);
+            var (error, created) = await _sessionService.StartSessionAsync(request, autoEndAt, automaticSourceName, ruleValues);
             _form.IsStarting = false;
 
             if (error != null)

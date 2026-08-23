@@ -29,9 +29,9 @@ public class ProfilesTab
 
     private static string[] PreferredGameOptions => GambaEventsTab.KnownGameTypes;
 
-    private static readonly string[] DecorationLabels = ["None", "[Beta] Gamba Where", "[Booster] Hearts", "[Booster] Holographic", "High Roller"];
-    private static readonly string[] DecorationValues = ["none", "gwbeta", "hearts", "booster", "highroller"];
-    private static readonly string[] BoosterLockedValues = ["booster", "hearts"];
+    private static readonly string[] DecorationLabels = ["None", "[Beta] Gamba Where", "[Booster] Galaxy", "[Booster] Hearts", "[Booster] Holographic", "High Roller"];
+    private static readonly string[] DecorationValues = ["none", "gwbeta", "galaxy", "hearts", "booster", "highroller"];
+    private static readonly string[] BoosterLockedValues = ["booster", "hearts", "galaxy"];
 
     private const int MaxBioLines = 5;
 
@@ -205,7 +205,7 @@ public class ProfilesTab
             ImGui.TextDisabled("None listed.");
 
         var p0 = ImGui.GetWindowPos();
-        ProfilePopup.DrawCardBackground(dl, p0, ImGui.GetWindowSize(), rounding, cardEffect, profile.Name, accent, (clipMin, clipMax));
+        ProfilePopup.DrawCardBackground(dl, _imageService, p0, ImGui.GetWindowSize(), rounding, cardEffect, profile.Name, accent, (clipMin, clipMax));
     }
 
     private static float ProfileHeaderActionsWidth()

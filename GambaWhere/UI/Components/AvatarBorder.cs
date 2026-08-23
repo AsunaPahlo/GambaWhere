@@ -12,6 +12,7 @@ internal static class AvatarBorder
             "gwbeta"  => "Profile Borders/gwbetaborder.png",
             "hearts"  => "Profile Borders/heartsborder.png",
             "highroller" => "Profile Borders/highrollerborder.png",
+            "galaxy"  => "Profile Borders/galaxyborder.png",
             _         => null,
         };
     }
