@@ -453,16 +453,12 @@ internal sealed class RecruitmentTab : IDisposable
         ImGui.PopStyleVar(2);
         ImGui.PopStyleColor();
 
-        var borderMin = Vector2.Zero;
-        var borderMax = Vector2.Zero;
         using (child)
         {
             if (child.Success)
             {
                 var p0 = ImGui.GetWindowPos();
                 var sz = ImGui.GetWindowSize();
-                borderMin = p0;
-                borderMax = p0 + sz;
                 var dl = ImGui.GetWindowDrawList();
                 var contentWidth = sz.X - pad * 2f;
 
@@ -494,14 +490,13 @@ internal sealed class RecruitmentTab : IDisposable
 
                 DrawCornerBadges(post, p0, sz, pad, isMine);
 
-                if (!CardEffectDrawer.HasCustomBorder(cardEffect))
+                if (CardEffectDrawer.HasCustomBorder(cardEffect))
+                    CardEffectDrawer.DrawBorderInChild(cardEffect, p0, p0 + sz, rounding, ImGui.GetTime());
+                else
                     dl.AddRect(p0, p0 + sz, ImGui.GetColorU32(new Vector4(accent.X, accent.Y, accent.Z, 0.55f)),
                         rounding, ImDrawFlags.None, 1.5f * scale);
             }
         }
-
-        if (borderMin != borderMax)
-            CardEffectDrawer.DrawBorderAfterChildWindow(cardEffect, borderMin, borderMax, rounding, ImGui.GetTime());
     }
 
     private void DrawCardHeader(RecruitmentPost post, float contentWidth, float rightReserve)
@@ -727,7 +722,7 @@ internal sealed class RecruitmentTab : IDisposable
         var msg = new SeStringBuilder()
             .AddText($"Copied \"/tell {target}\" to your clipboard. Paste it into chat to message them.")
             .Build();
-        _chatGui.Print(msg, "GambaWhere");
+        _chatGui.Print(msg, "Gamba Where");
     }
 
     private static bool TryBuildTellCommand(string posterCharacter, out string command, out string target)

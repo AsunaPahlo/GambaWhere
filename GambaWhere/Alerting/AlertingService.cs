@@ -19,7 +19,7 @@ public sealed class AlertingService : IDisposable
 
     private const ushort AlertColour = 25;
     private const string CharacterMarker = " by ";
-    private const string ChatSourceTag = "GambaWhere";
+    private const string ChatSourceTag = "Gamba Where";
 
     private readonly Configuration _config;
     private readonly IChatGui _chatGui;
@@ -130,7 +130,7 @@ public sealed class AlertingService : IDisposable
 
     private void EmitQuestToast(EventResponse ev)
     {
-        var text = $"GambaWhere Alert: {ev.Game}";
+        var text = $"Gamba Where Alert: {ev.Game}";
         try
         {
             _toasts.ShowQuest(text);

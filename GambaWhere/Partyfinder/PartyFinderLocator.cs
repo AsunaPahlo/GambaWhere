@@ -221,7 +221,7 @@ public sealed class PartyFinderLocator : IDisposable
         _interop.CloseWindow();
         _chat.Print(
             $"Could not find an active Party Finder for {_targetName}. They may not have one open right now.",
-            "GambaWhere");
+            "Gamba Where");
         SetStatus("No matching Party Finder found.");
         _stage = Stage.Idle;
     }

@@ -520,8 +520,6 @@ public class UpcomingGambaEventsTab : IDisposable
         ImGui.PopStyleVar(2);
         ImGui.PopStyleColor();
 
-        var borderMin = Vector2.Zero;
-        var borderMax = Vector2.Zero;
 
         using (child)
         {
@@ -529,8 +527,6 @@ public class UpcomingGambaEventsTab : IDisposable
             {
                 var p0 = ImGui.GetWindowPos();
                 var sz = ImGui.GetWindowSize();
-                borderMin = p0;
-                borderMax = p0 + sz;
                 var dl = ImGui.GetWindowDrawList();
                 var cardTopRight = new Vector2(p0.X + sz.X, p0.Y);
 
@@ -542,7 +538,9 @@ public class UpcomingGambaEventsTab : IDisposable
                 DrawVenueLogo(dl, schedule, cardTopRight, logoTop, logoSize);
                 DrawGameTypeBadge(dl, schedule, accent, cardTopRight, pad, pad - GameBadgeTopNudge * scale);
 
-                if (!CardEffectDrawer.HasCustomBorder(cardEffect))
+                if (CardEffectDrawer.HasCustomBorder(cardEffect))
+                    CardEffectDrawer.DrawBorderInChild(cardEffect, p0, p0 + sz, rounding, ImGui.GetTime());
+                else
                     DrawCardBorder(dl, p0, p0 + sz, mine ? _config.SecondaryColour : accent, rounding, mine);
 
                 var contentWidth = sz.X - pad * 2f;
@@ -558,9 +556,6 @@ public class UpcomingGambaEventsTab : IDisposable
                 DrawCardButtons(schedule, contentWidth, mine);
             }
         }
-
-        if (borderMin != borderMax)
-            CardEffectDrawer.DrawBorderAfterChildWindow(cardEffect, borderMin, borderMax, rounding, ImGui.GetTime());
     }
 
     private void DrawCardHeader(ScheduledEventResponse schedule, float contentWidth, float rightReserve)

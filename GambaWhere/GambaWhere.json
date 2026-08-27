@@ -8,7 +8,7 @@
   "InternalName": "GambaWhere",
   "Punchline": "Find and host FFXIV gambling events near you.",
   "Description": "Browse live gambling events across Eorzea, filter by game or data centre, and teleport straight there with Lifestream. Host your own session with game-specific rules, presets, and host profiles with automatic location updates, Discord webhooks, minimap host icons, and Party Finder shortcuts. Find or advertise for venues and hosts on the Recruitment board, and set custom alerts to be notified when a new event matches your preferences.",
-  "Changelog": "- You can now set up alerts for your favourite dealer! You can either type their name into the alerts set up, or when you next see them in-game, select them and open up the context menu. Then press \"Add to Gamba Where Alerts\".\n- You can now edit your game info while in progress! (Manual rules only) This is especially good if your bingo pot grows, this will let you update the value mid session!\n- New card effect.",
+  "Changelog": "- Amended Galaxy card effect border.\n- Changed text channel tags.",
   "Tags": [
     "gambling",
     "events",

@@ -16,7 +16,7 @@ public sealed class PlayerAlertContextMenu : IDisposable
 {
     private const string MenuLabel = "Add to Gamba Where Alerts";
     private const string WatchedHostsRuleName = "Watched Hosts";
-    private const string ChatSourceTag = "GambaWhere";
+    private const string ChatSourceTag = "Gamba Where";
     private const ushort PurplePrefix = 541;
 
     private readonly IContextMenu _contextMenu;

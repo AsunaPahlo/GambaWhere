@@ -171,7 +171,7 @@ public sealed class GambaWhere : IDalamudPlugin
 
         CommandManager.AddHandler(MainCommand, new CommandInfo(OnCommand)
         {
-            HelpMessage = "Opens the GambaWhere window."
+            HelpMessage = "Opens the Gamba Where window."
         });
         CommandManager.AddHandler(AliasCommand, new CommandInfo(OnCommand)
         {
@@ -179,7 +179,7 @@ public sealed class GambaWhere : IDalamudPlugin
         });
         CommandManager.AddHandler(ConfigCommand, new CommandInfo(OnConfigCommand)
         {
-            HelpMessage = "Opens the GambaWhere settings tab."
+            HelpMessage = "Opens the Gamba Where settings tab."
         });
 
         PluginInterface.UiBuilder.Draw += _windowSystem.Draw;

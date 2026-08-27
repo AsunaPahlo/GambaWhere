@@ -179,7 +179,7 @@ public class AlertsTab
         DrawWatchedHosts(rule);
         ImGui.Separator();
         DrawAddHostForm(rule);
-        ImGui.TextDisabled("Tip: right-click a player in game or in chat and choose \"Add to GambaWhere Alerts\".");
+        ImGui.TextDisabled("Tip: right-click a player in game or in chat and choose \"Add to Gamba Where Alerts\".");
     }
 
     private void DrawWatchedHosts(AlertRule rule)

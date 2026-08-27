@@ -440,16 +440,12 @@ public class GambaEventsTab : IDisposable
         ImGui.PopStyleVar(2);
         ImGui.PopStyleColor();
 
-        var borderMin = Vector2.Zero;
-        var borderMax = Vector2.Zero;
         using (child)
         {
             if (child.Success)
             {
                 var p0 = ImGui.GetWindowPos();
                 var sz = ImGui.GetWindowSize();
-                borderMin = p0;
-                borderMax = p0 + sz;
                 var dl = ImGui.GetWindowDrawList();
                 var cardTopRight = new Vector2(p0.X + sz.X, p0.Y);
 
@@ -462,7 +458,9 @@ public class GambaEventsTab : IDisposable
                 DrawVenueLogo(dl, ev, cardTopRight, logoTop, logoSize);
                 DrawGameTypeBadge(dl, ev, accent, cardTopRight, pad, pad + offset - GameBadgeTopNudge * scale);
 
-                if (!CardEffectDrawer.HasCustomBorder(cardEffect))
+                if (CardEffectDrawer.HasCustomBorder(cardEffect))
+                    CardEffectDrawer.DrawBorderInChild(cardEffect, p0, p0 + sz, rounding, ImGui.GetTime());
+                else
                     DrawCardBorder(dl, p0, p0 + sz, accent, rounding);
 
                 var contentWidth = sz.X - pad * 2f;
@@ -478,9 +476,6 @@ public class GambaEventsTab : IDisposable
                 DrawCardButtons(ev, contentWidth);
             }
         }
-
-        if (borderMin != borderMax)
-            CardEffectDrawer.DrawBorderAfterChildWindow(cardEffect, borderMin, borderMax, rounding, ImGui.GetTime());
 
         if (_pendingScrollEventId == ev.Id || (_pendingScrollEventId == null && _pendingScrollCharacter == ev.CharacterName))
         {

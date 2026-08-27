@@ -60,8 +60,10 @@ public static class GalaxyCardEffect
 
     public static void DrawGalaxyBorder(ImDrawListPtr dl, Vector2 min, Vector2 max, float rounding, double time)
     {
-        var thickness = 2.5f * ImGuiHelpers.GlobalScale;
-        var pts = CardEffectHelpers.BuildRoundedRectPerimeter(min, max, rounding, 6);
+        var scale = ImGuiHelpers.GlobalScale;
+        var thickness = 3f * scale;
+        var glow = 7.5f * scale;
+        var pts = CardEffectHelpers.BuildRoundedRectPerimeter(min, max, rounding, 10);
         var n = pts.Count;
         if (n < 2)
             return;
@@ -69,11 +71,12 @@ public static class GalaxyCardEffect
         var t = (float)time;
 
         for (var i = 0; i < n; i++)
-        {
-            var a = pts[i];
-            var b = pts[(i + 1) % n];
-            dl.AddLine(a, b, ImGui.GetColorU32(RingColour(i / (float)n - t * 0.15f)), thickness);
-        }
+            dl.AddLine(pts[i], pts[(i + 1) % n],
+                ImGui.GetColorU32(RingColour(i / (float)n - t * 0.15f) with { W = 0.20f }), glow);
+
+        for (var i = 0; i < n; i++)
+            dl.AddLine(pts[i], pts[(i + 1) % n],
+                ImGui.GetColorU32(RingColour(i / (float)n - t * 0.15f)), thickness);
 
         var tail = Math.Max(2, n / 6);
         var head = (int)(CardEffectHelpers.Frac(t * 0.12f) * n);
@@ -82,7 +85,7 @@ public static class GalaxyCardEffect
             var idx = (head + k) % n;
             var fade = 1f - k / (float)tail;
             dl.AddLine(pts[idx], pts[(idx + 1) % n],
-                ImGui.GetColorU32(new Vector4(1f, 1f, 1f, 0.5f * fade)), thickness);
+                ImGui.GetColorU32(new Vector4(1f, 1f, 1f, 0.55f * fade)), thickness);
         }
     }
 
@@ -90,7 +93,7 @@ public static class GalaxyCardEffect
     {
         var f = CardEffectHelpers.Frac(u);
         var tri = f < 0.5f ? f * 2f : (1f - f) * 2f;
-        return CardEffectHelpers.Hsv(0.58f + 0.30f * tri, 0.70f, 1f, 0.95f);
+        return CardEffectHelpers.Hsv(0.58f + 0.30f * tri, 0.55f, 1f, 0.95f);
     }
 
     private static void DrawSpaceGradient(ImDrawListPtr dl, Vector2 min, Vector2 max)

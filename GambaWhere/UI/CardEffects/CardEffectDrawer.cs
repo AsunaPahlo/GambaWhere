@@ -77,18 +77,12 @@ public static class CardEffectDrawer
         _ => false,
     };
 
-    public static void DrawBorderAfterChildWindow(CardEffectType effect, Vector2 min, Vector2 max, float rounding, double time)
+    public static void DrawBorderInChild(CardEffectType effect, Vector2 min, Vector2 max, float rounding, double time)
     {
         if (!HasCustomBorder(effect)) return;
         var dl = ImGui.GetWindowDrawList();
         var bleed = 10f * ImGuiHelpers.GlobalScale;
-        var edge = 5f * ImGuiHelpers.GlobalScale;
-        var wMin = ImGui.GetWindowPos() - new Vector2(edge, edge);
-        var wMax = wMin + ImGui.GetWindowSize() + new Vector2(edge * 2f, edge * 2f);
-        dl.PushClipRect(
-            Vector2.Max(min - new Vector2(bleed, bleed), wMin),
-            Vector2.Min(max + new Vector2(bleed, bleed), wMax),
-            false);
+        dl.PushClipRect(min - new Vector2(bleed, bleed), max + new Vector2(bleed, bleed), false);
         DrawBorder(dl, effect, min, max, rounding, time);
         dl.PopClipRect();
     }

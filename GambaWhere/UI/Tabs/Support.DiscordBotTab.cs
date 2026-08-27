@@ -147,7 +147,7 @@ public sealed class DiscordBotTab
 
         GuideBullet(
             "Choose Add Tracker, pick the channel from the list Discord shows, then enter a bot nickname "
-                + "(for example GambaWhere | Your Venue) and optionally an avatar image URL.");
+                + "(for example Gamba Where | Your Venue) and optionally an avatar image URL.");
 
         GuideBullet(
             "Add at least your venue name under venue filters so only events for your venue appear on the tracker. "

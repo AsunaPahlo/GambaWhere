@@ -20,7 +20,7 @@ public sealed partial class LifestreamService
     public const uint LinkId = 1;
 
     private const string LifestreamPlugin = "Lifestream";
-    private const string ErrorPrefix = "[GambaWhere Teleport]";
+    private const string ErrorPrefix = "[Gamba Where]";
     private const string LocationSeparator = " • ";
 
     private const string LifestreamMissing =

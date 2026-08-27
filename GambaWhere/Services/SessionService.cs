@@ -286,7 +286,7 @@ public class SessionService : IDisposable
         var text = recovered == 1
             ? "Your previous hosting session has been recovered."
             : $"{recovered} previous hosting sessions have been recovered.";
-        _chatGui.Print(new SeStringBuilder().AddText(text).Build(), "GambaWhere");
+        _chatGui.Print(new SeStringBuilder().AddText(text).Build(), "Gamba Where");
 
         QueueDiscordWebhook(() => _discordWebhook.SyncActiveSessionEmbedsAsync());
     }
@@ -475,7 +475,7 @@ public class SessionService : IDisposable
                 var msg = new SeStringBuilder()
                     .AddText($"Your {session.GameType} hosting session will automatically end in 1 minute.")
                     .Build();
-                _chatGui.Print(msg, "GambaWhere");
+                _chatGui.Print(msg, "Gamba Where");
 
                 var remaining = endAt - DateTime.UtcNow;
                 if (remaining > TimeSpan.Zero)

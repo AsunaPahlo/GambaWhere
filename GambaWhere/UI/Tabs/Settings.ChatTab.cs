@@ -40,7 +40,7 @@ public partial class SettingsTab
             ImGui.SetTooltip(
                 "When a supported companion plugin opens (e.g. Chocobo Racing), a chat\n" +
                 "message will appear reminding you to start a session, with a clickable link\n" +
-                "that opens GambaWhere and pre-selects the correct game type for you.");
+                "that opens Gamba Where and pre-selects the correct game type for you.");
         }
     }
 
