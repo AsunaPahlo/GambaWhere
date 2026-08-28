@@ -512,6 +512,10 @@ public class UpcomingGambaEventsTab : IDisposable
 
         var cardEffect = GetCardEffect(schedule);
         var cardBg = CardEffectResolver.BaseColour(cardEffect) ?? bgColour;
+
+        var clipMin = ImGui.GetWindowDrawList().GetClipRectMin();
+        var clipMax = ImGui.GetWindowDrawList().GetClipRectMax();
+
         ImGui.PushStyleColor(ImGuiCol.ChildBg, cardBg);
         ImGui.PushStyleVar(ImGuiStyleVar.ChildRounding, rounding);
         ImGui.PushStyleVar(ImGuiStyleVar.WindowPadding, new Vector2(pad, pad));
@@ -539,7 +543,7 @@ public class UpcomingGambaEventsTab : IDisposable
                 DrawGameTypeBadge(dl, schedule, accent, cardTopRight, pad, pad - GameBadgeTopNudge * scale);
 
                 if (CardEffectDrawer.HasCustomBorder(cardEffect))
-                    CardEffectDrawer.DrawBorderInChild(cardEffect, p0, p0 + sz, rounding, ImGui.GetTime());
+                    CardEffectDrawer.DrawBorderInChild(cardEffect, p0, p0 + sz, rounding, ImGui.GetTime(), clipMin, clipMax);
                 else
                     DrawCardBorder(dl, p0, p0 + sz, mine ? _config.SecondaryColour : accent, rounding, mine);
 

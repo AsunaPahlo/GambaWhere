@@ -445,6 +445,10 @@ internal sealed class RecruitmentTab : IDisposable
         var cardEffect = GetCardEffect(post);
 
         var cardBg = CardEffectResolver.BaseColour(cardEffect) ?? ThemeColours.CardBackground(_config.PrimaryColour);
+
+        var clipMin = ImGui.GetWindowDrawList().GetClipRectMin();
+        var clipMax = ImGui.GetWindowDrawList().GetClipRectMax();
+
         ImGui.PushStyleColor(ImGuiCol.ChildBg, cardBg);
         ImGui.PushStyleVar(ImGuiStyleVar.ChildRounding, rounding);
         ImGui.PushStyleVar(ImGuiStyleVar.WindowPadding, new Vector2(pad, pad));
@@ -491,7 +495,7 @@ internal sealed class RecruitmentTab : IDisposable
                 DrawCornerBadges(post, p0, sz, pad, isMine);
 
                 if (CardEffectDrawer.HasCustomBorder(cardEffect))
-                    CardEffectDrawer.DrawBorderInChild(cardEffect, p0, p0 + sz, rounding, ImGui.GetTime());
+                    CardEffectDrawer.DrawBorderInChild(cardEffect, p0, p0 + sz, rounding, ImGui.GetTime(), clipMin, clipMax);
                 else
                     dl.AddRect(p0, p0 + sz, ImGui.GetColorU32(new Vector4(accent.X, accent.Y, accent.Z, 0.55f)),
                         rounding, ImDrawFlags.None, 1.5f * scale);

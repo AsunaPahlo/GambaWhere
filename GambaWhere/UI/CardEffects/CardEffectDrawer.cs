@@ -1,3 +1,4 @@
+using System;
 using System.Numerics;
 using Dalamud.Bindings.ImGui;
 using Dalamud.Interface.Utility;
@@ -77,12 +78,16 @@ public static class CardEffectDrawer
         _ => false,
     };
 
-    public static void DrawBorderInChild(CardEffectType effect, Vector2 min, Vector2 max, float rounding, double time)
+    public static void DrawBorderInChild(CardEffectType effect, Vector2 min, Vector2 max, float rounding, double time,
+        Vector2 clipMin, Vector2 clipMax)
     {
         if (!HasCustomBorder(effect)) return;
         var dl = ImGui.GetWindowDrawList();
         var bleed = 10f * ImGuiHelpers.GlobalScale;
-        dl.PushClipRect(min - new Vector2(bleed, bleed), max + new Vector2(bleed, bleed), false);
+        dl.PushClipRect(
+            new Vector2(min.X - bleed, Math.Max(min.Y - bleed, clipMin.Y)),
+            new Vector2(max.X + bleed, Math.Min(max.Y + bleed, clipMax.Y)),
+            false);
         DrawBorder(dl, effect, min, max, rounding, time);
         dl.PopClipRect();
     }
