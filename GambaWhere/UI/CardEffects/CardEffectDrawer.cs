@@ -28,6 +28,9 @@ public static class CardEffectDrawer
             case CardEffectType.Galaxy:
                 GalaxyCardEffect.DrawGalaxyFill(dl, min, max, time, seed, images);
                 break;
+            case CardEffectType.Halloween:
+                HalloweenCardEffect.DrawHalloweenFill(dl, min, max, time, seed, images);
+                break;
         }
     }
 
@@ -50,6 +53,9 @@ public static class CardEffectDrawer
             case CardEffectType.Galaxy:
                 GalaxyCardEffect.DrawGalaxyFoil(dl, min, max, time, images);
                 break;
+            case CardEffectType.Halloween:
+                HalloweenCardEffect.DrawHalloweenFoil(dl, min, max, time, images);
+                break;
         }
     }
 
@@ -69,12 +75,15 @@ public static class CardEffectDrawer
             case CardEffectType.Galaxy:
                 GalaxyCardEffect.DrawGalaxyBorder(dl, min, max, rounding, time);
                 break;
+            case CardEffectType.Halloween:
+                HalloweenCardEffect.DrawHalloweenBorder(dl, min, max, rounding, time);
+                break;
         }
     }
 
     public static bool HasCustomBorder(CardEffectType effect) => effect switch
     {
-        CardEffectType.Booster or CardEffectType.Beta or CardEffectType.Hearts or CardEffectType.Galaxy => true,
+        CardEffectType.Booster or CardEffectType.Beta or CardEffectType.Hearts or CardEffectType.Galaxy or CardEffectType.Halloween => true,
         _ => false,
     };
 

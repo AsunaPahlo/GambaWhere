@@ -603,7 +603,7 @@ public class GambaEventsTab : IDisposable
         if (profileTex != null)
         {
             CircleImage.DrawAt(dl, pos, size, profileTex);
-            DrawBorderFrame(ev, dl, pos, size);
+            ProfilePopup.DrawAvatarBorder(dl, _imageService, pos, size, ev.BorderStyle, ev.Booster);
             return;
         }
 
@@ -619,25 +619,7 @@ public class GambaEventsTab : IDisposable
                 ImGui.GetColorU32(new Vector4(0.22f, 0.22f, 0.26f, 1f)), rounding);
         }
 
-        DrawBorderFrame(ev, dl, pos, size);
-    }
-
-    private void DrawBorderFrame(EventResponse ev, ImDrawListPtr dl, Vector2 pos, float size)
-    {
-        var imagePath = AvatarBorder.ImagePath(ev.BorderStyle, ev.Booster);
-        if (imagePath == null)
-            return;
-
-        var tex = _imageService.GetBundled(imagePath);
-        if (tex == null)
-            return;
-
-        var centre = pos + new Vector2(size * 0.5f, size * 0.5f);
-        var half = size * 0.58f;
-        var min = centre - new Vector2(half, half);
-        var max = centre + new Vector2(half, half);
-        dl.AddImage(tex.Handle, min, max, Vector2.Zero, Vector2.One,
-            ImGui.GetColorU32(new Vector4(1f, 1f, 1f, 1f)));
+        ProfilePopup.DrawAvatarBorder(dl, _imageService, pos, size, ev.BorderStyle, ev.Booster);
     }
 
     private static CardEffectType GetCardEffect(EventResponse ev) =>

@@ -202,6 +202,12 @@ internal static class ProfilePopup
         if (ring == null) return;
 
         var centre = pos + new Vector2(diameter * 0.5f, diameter * 0.5f);
+        if (AvatarBorder.GlowColour(borderStyle) is { } glow)
+        {
+            dl.AddCircle(centre, diameter * 0.50f, ImGui.GetColorU32(glow with { W = 0.22f }), 48, diameter * 0.14f);
+            dl.AddCircle(centre, diameter * 0.50f, ImGui.GetColorU32(glow with { W = 0.45f }), 48, diameter * 0.06f);
+        }
+
         var half = diameter * 0.58f;
         dl.AddImage(ring.Handle, centre - new Vector2(half, half), centre + new Vector2(half, half),
             Vector2.Zero, Vector2.One, ImGui.GetColorU32(new Vector4(1f, 1f, 1f, 1f)));

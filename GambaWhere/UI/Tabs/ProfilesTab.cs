@@ -29,8 +29,8 @@ public class ProfilesTab
 
     private static string[] PreferredGameOptions => GambaEventsTab.KnownGameTypes;
 
-    private static readonly string[] DecorationLabels = ["None", "[Beta] Gamba Where", "[Booster] Galaxy", "[Booster] Hearts", "[Booster] Holographic", "High Roller"];
-    private static readonly string[] DecorationValues = ["none", "gwbeta", "galaxy", "hearts", "booster", "highroller"];
+    private static readonly string[] DecorationLabels = ["None", "[Beta] Gamba Where", "[Booster] Galaxy", "[Booster] Hearts", "[Booster] Holographic", "Halloween", "High Roller"];
+    private static readonly string[] DecorationValues = ["none", "gwbeta", "galaxy", "hearts", "booster", "halloween", "highroller"];
     private static readonly string[] BoosterLockedValues = ["booster", "hearts", "galaxy"];
 
     private const int MaxBioLines = 5;

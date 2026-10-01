@@ -1084,7 +1084,7 @@ public class UpcomingGambaEventsTab : IDisposable
         if (profileTex != null)
         {
             CircleImage.DrawAt(dl, pos, size, profileTex);
-            DrawBorderFrame(schedule, dl, pos, size);
+            ProfilePopup.DrawAvatarBorder(dl, _imageService, pos, size, schedule.BorderStyle, schedule.Booster);
             return;
         }
 
@@ -1100,23 +1100,7 @@ public class UpcomingGambaEventsTab : IDisposable
                 ImGui.GetColorU32(new Vector4(0.22f, 0.22f, 0.26f, 1f)), rounding);
         }
 
-        DrawBorderFrame(schedule, dl, pos, size);
-    }
-
-    private void DrawBorderFrame(ScheduledEventResponse schedule, ImDrawListPtr dl, Vector2 pos, float size)
-    {
-        var imagePath = AvatarBorder.ImagePath(schedule.BorderStyle, schedule.Booster);
-        if (imagePath == null)
-            return;
-
-        var tex = _imageService.GetBundled(imagePath);
-        if (tex == null)
-            return;
-
-        var centre = pos + new Vector2(size * 0.5f, size * 0.5f);
-        var half = size * 0.58f;
-        dl.AddImage(tex.Handle, centre - new Vector2(half, half), centre + new Vector2(half, half),
-            Vector2.Zero, Vector2.One, ImGui.GetColorU32(new Vector4(1f, 1f, 1f, 1f)));
+        ProfilePopup.DrawAvatarBorder(dl, _imageService, pos, size, schedule.BorderStyle, schedule.Booster);
     }
 
     private void DrawVenueLogo(ImDrawListPtr dl, ScheduledEventResponse schedule, Vector2 cardTopRight, float topOffset, float logoSize)

@@ -1,3 +1,5 @@
+using System.Numerics;
+
 namespace GambaWhere.UI.Components;
 
 /// <summary>Resolves the bundled image path for a profile avatar border style.</summary>
@@ -13,7 +15,14 @@ internal static class AvatarBorder
             "hearts"  => "Profile Borders/heartsborder.png",
             "highroller" => "Profile Borders/highrollerborder.png",
             "galaxy"  => "Profile Borders/galaxyborder.png",
+            "halloween" => "Profile Borders/halloweenborder.png",
             _         => null,
         };
     }
+
+    internal static Vector4? GlowColour(string? borderStyle) => borderStyle switch
+    {
+        "halloween" => new Vector4(1f, 0.55f, 0.10f, 1f),
+        _           => null,
+    };
 }

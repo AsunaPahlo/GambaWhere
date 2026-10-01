@@ -3,7 +3,6 @@ using System.Numerics;
 using Dalamud.Bindings.ImGui;
 using Dalamud.Interface.Utility;
 using GambaWhere.Services;
-using GambaWhere.UI.Components;
 
 namespace GambaWhere.UI.CardEffects;
 
@@ -116,7 +115,7 @@ public static class GalaxyCardEffect
         if (size.X <= 0f || size.Y <= 0f)
             return;
 
-        var (uv0, uv1) = DriftingUv(tex.Width, tex.Height, size.X / size.Y, (float)time);
+        var (uv0, uv1) = CardEffectHelpers.DriftingUv(tex.Width, tex.Height, size.X / size.Y, (float)time);
         dl.AddImage(tex.Handle, min, max, uv0, uv1, ImGui.GetColorU32(new Vector4(1f, 1f, 1f, alpha)));
     }
 
@@ -145,23 +144,6 @@ public static class GalaxyCardEffect
             dl.AddCircleFilled(c, radius * 0.66f, ImGui.GetColorU32(colour with { W = alpha * 0.26f }), 32);
             dl.AddCircleFilled(c, radius * 0.36f, ImGui.GetColorU32(colour with { W = alpha * 0.30f }), 28);
         }
-    }
-
-    private static (Vector2 Uv0, Vector2 Uv1) DriftingUv(int texWidth, int texHeight, float targetAspect, float t)
-    {
-        var (uv0, uv1) = CircleImage.CoverUv(texWidth, texHeight, targetAspect);
-        var span = uv1 - uv0;
-
-        var zoom = 0.85f + 0.03f * MathF.Sin(t * 0.06f);
-        var window = span * zoom;
-        var slack = (span - window) * 0.5f;
-
-        var centre = (uv0 + uv1) * 0.5f;
-        centre.X += slack.X * MathF.Sin(t * 0.035f);
-        centre.Y += slack.Y * MathF.Cos(t * 0.027f);
-
-        var half = window * 0.5f;
-        return (centre - half, centre + half);
     }
 
     private static void DrawStarLayer(ImDrawListPtr dl, Vector2 min, Vector2 max, double time, uint seed,

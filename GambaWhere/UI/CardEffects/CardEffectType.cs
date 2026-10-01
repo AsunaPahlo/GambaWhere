@@ -3,7 +3,7 @@ using System.Numerics;
 namespace GambaWhere.UI.CardEffects;
 
 /// <summary>Identifies which animated card effect is active for a given profile or post.</summary>
-public enum CardEffectType { None, Booster, Beta, Hearts, HighRoller, Galaxy }
+public enum CardEffectType { None, Booster, Beta, Hearts, HighRoller, Galaxy, Halloween }
 
 public static class CardEffectResolver
 {
@@ -14,6 +14,7 @@ public static class CardEffectResolver
         "hearts" => CardEffectType.Hearts,
         "highroller" => CardEffectType.HighRoller,
         "galaxy" => CardEffectType.Galaxy,
+        "halloween" => CardEffectType.Halloween,
         null when booster => CardEffectType.Booster,
         _ => CardEffectType.None
     };
@@ -25,6 +26,7 @@ public static class CardEffectResolver
         CardEffectType.Hearts => null,
         CardEffectType.HighRoller => null,
         CardEffectType.Galaxy => GalaxyCardEffect.BaseColour,
+        CardEffectType.Halloween => HalloweenCardEffect.BaseColour,
         _ => null
     };
 }

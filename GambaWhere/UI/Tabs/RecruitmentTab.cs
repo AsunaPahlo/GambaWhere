@@ -532,7 +532,7 @@ internal sealed class RecruitmentTab : IDisposable
         }
 
         if (!_isVenue)
-            DrawBoosterRing(dl, pos, avatar, post);
+            ProfilePopup.DrawAvatarBorder(dl, _imageService, pos, avatar, post.BorderStyle, post.Booster);
 
         ImGui.Dummy(new Vector2(avatar, avatar));
         ImGui.SameLine(0f, gap);
@@ -575,22 +575,6 @@ internal sealed class RecruitmentTab : IDisposable
         || !string.IsNullOrWhiteSpace(post.Bio)
         || post.PreferredGames.Count > 0
         || post.Booster;
-
-    private void DrawBoosterRing(ImDrawListPtr dl, Vector2 pos, float size, RecruitmentPost post)
-    {
-        var imagePath = AvatarBorder.ImagePath(post.BorderStyle, post.Booster);
-        if (imagePath == null)
-            return;
-
-        var tex = _imageService.GetBundled(imagePath);
-        if (tex == null)
-            return;
-
-        var centre = pos + new Vector2(size * 0.5f, size * 0.5f);
-        var half = size * 0.58f;
-        dl.AddImage(tex.Handle, centre - new Vector2(half, half), centre + new Vector2(half, half),
-            Vector2.Zero, Vector2.One, ImGui.GetColorU32(new Vector4(1f, 1f, 1f, 1f)));
-    }
 
     private static CardEffectType GetCardEffect(RecruitmentPost post) =>
         CardEffectResolver.Resolve(post.CardEffectStyle, post.Booster);
