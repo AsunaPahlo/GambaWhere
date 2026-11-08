@@ -75,12 +75,12 @@ internal static class CardEffectHelpers
         };
     }
 
-    public static (Vector2 Uv0, Vector2 Uv1) DriftingUv(int texWidth, int texHeight, float targetAspect, float t)
+    public static (Vector2 Uv0, Vector2 Uv1) DriftingUv(int texWidth, int texHeight, float targetAspect, float t, float baseZoom = 0.85f)
     {
         var (uv0, uv1) = CircleImage.CoverUv(texWidth, texHeight, targetAspect);
         var span = uv1 - uv0;
 
-        var zoom = 0.85f + 0.03f * MathF.Sin(t * 0.06f);
+        var zoom = baseZoom + 0.03f * MathF.Sin(t * 0.06f);
         var window = span * zoom;
         var slack = (span - window) * 0.5f;
 
